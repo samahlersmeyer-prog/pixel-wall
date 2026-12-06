@@ -1,9 +1,9 @@
 // One highlight reel per kid, laid out like Theo's: action on the left,
 // a name card on the right that flashes on every big moment.
-// Max: pitching. Louie: hitting. Junie: animals. Josie: coloring + unicorns.
-import { W, H, hsv } from './renderer.js?v=49';
-import { fireworks } from './modes-holiday.js?v=49';
-import { drawTheo } from './modes-theo.js?v=49';
+// Max: pitching. Louie: hitting. Junie: animals. Josie: coloring + unicorns. Ella (Junie's friend): soccer + Mira.
+import { W, H, hsv } from './renderer.js?v=50';
+import { fireworks } from './modes-holiday.js?v=50';
+import { drawTheo } from './modes-theo.js?v=50';
 
 const SCENE = 6000;
 const WHITE = [255, 255, 255], BLACK = [20, 20, 20], SKIN = [240, 190, 150];
@@ -488,12 +488,74 @@ const JUDAH = [
   },
 ];
 
+// ---------- ELLA: soccer, her black lab Mira, best friends with Junie ----------
+const BLUE = [60, 130, 255];
+const ELLK = { hair: [195, 155, 85], long: true, shirt: BLUE, pants: [25, 35, 90], socks: BLUE };
+const MIRA_PAL = { b: [40, 40, 46], d: [24, 24, 28], k: [150, 150, 165] };
+const SOCCER = ['.www.', 'wkwkw', 'wwkww', 'wkwkw', '.www.'];
+const LAB = ['...........bb...', '..........bbdb..', '..........bkdbbb', 'b........bbbbbbk', '.b.......bbbb...', '.bbbbbbbbbbbb...', '..bbbbbbbbbbb...', '..bbbbbbbbbb....'];
+const LAB_LEGS = [['..b..b....b..b..', '..b..b....b..b..', '..b..b....b..b..'], ['...b..b..b..b...', '...b..b..b..b...', '..b...b..b...b..']];
+// Mira, Ella's black lab: 16 wide x 11 tall, facing right unless `back`
+const mira = (f, x, y, t, back) => f.sprite([...LAB, ...LAB_LEGS[Math.floor(t / 110) % 2]].map(r => back ? [...r].reverse().join('') : r), x, y, MIRA_PAL);
+function sky(f, top, bot) { for (let y = 0; y < H; y++) f.rect(0, y, W, 1, top.map((c, i) => lerp(c, bot[i], y / H))); }
+
+const ELLA = [
+  (f, k, t) => {   // dribble, shoot, GOAL
+    sky(f, [90, 160, 255], [180, 220, 255]);
+    for (let y = 46; y < H; y++) for (let x = 0; x < W; x++) f.set(x, y, (x >> 3) % 2 ? [30, 140, 55] : [40, 160, 65]);
+    const pk = k % 3000, goal = pk > 1800, shake = goal && pk < 2200 ? Math.round(Math.sin(t / 30)) : 0;
+    for (let x = 46; x < 62; x += 3) f.rect(x + shake, 31, 1, 25, [200, 205, 215]);
+    for (let y = 31; y < 56; y += 3) f.rect(46, y + shake, 16, 1, [200, 205, 215]);
+    f.rect(44, 29, 20, 2, WHITE); f.rect(44, 29, 2, 27, WHITE);
+    const ex = pk < 800 ? lerp(2, 12, pk / 800) : 12;
+    kid(f, ex, 56, { ...ELLK, pose: pk > 800 && pk < 1100 ? 'up' : 'stand' });
+    if (pk > 800 && pk < 1100) { f.rect(ex + 11, 49, 6, 2, ELLK.pants); f.rect(ex + 16, 48, 2, 3, BLACK); }
+    const ball = pk < 1000 ? [ex + 14, 51] : pk < 1800 ? arc([28, 51], [53, 38], (pk - 1000) / 800, 10) : [53, lerp(38, 51, clamp((pk - 1800) / 300))];
+    const spin = Math.floor(t / 90) % 2 ? SOCCER : SOCCER.map(r => [...r].reverse().join(''));
+    f.sprite(spin, ball[0], ball[1], { w: WHITE, k: BLACK });
+    if (goal) fireworks(f, t, null, 350, 30);
+    return { hot: goal, call: 'GOAL!' };
+  },
+  (f, k, t) => {   // frisbee with Mira
+    sky(f, [110, 180, 255], [200, 230, 255]);
+    f.disc(58, 8, 5, GOLD);
+    for (let y = 56; y < H; y++) f.rect(0, y, W, 1, [40, 165 - (y - 56) * 4, 60]);
+    f.rect(100, 26, 4, 30, [110, 70, 35]); f.disc(102, 22, 10, [30, 120, 50]);
+    const pk = k % 3000;
+    kid(f, 2, 62, { ...ELLK, pose: pk < 400 ? 'throw' : pk > 2400 ? 'up' : 'stand' });
+    let mx, my = 45, back = false;
+    if (pk < 1000) mx = lerp(14, 30, clamp((pk - 300) / 700));
+    else if (pk < 1600) [mx, my] = arc([30, 45], [38, 45], (pk - 1000) / 600, 16);
+    else { back = true; mx = lerp(38, 14, clamp((pk - 1600) / 900)); }
+    mira(f, mx, my, t, back);
+    const mouth = [mx + (back ? 0 : 15), my + 4];
+    const fris = pk < 300 ? [15, 42] : pk < 1300 ? arc([15, 42], [49, 33], (pk - 300) / 1000, 12) : mouth;
+    f.rect(fris[0] - 3, fris[1], 7, 2, [255, 80, 60]); f.rect(fris[0] - 2, fris[1] - 1, 5, 1, [255, 140, 100]);
+    if (pk > 2400) { heart(f, 8 + Math.sin(t / 100) * 2, 26 - (pk - 2400) / 50, BLUE); heart(f, 22, 34 - (pk - 2400) / 60, PINK); }
+    const caught = pk > 1250 && pk < 1800;
+    return { hot: caught || pk > 2400, call: caught ? 'GO MIRA!' : 'GOOD GIRL!' };
+  },
+  (f, k, t) => {   // best friends: Ella and Junie skipping hand in hand, Mira tags along
+    sky(f, [255, 150, 120], [255, 210, 150]);
+    for (let y = 56; y < H; y++) f.rect(0, y, W, 1, [60, 170, 80]);
+    const ph = k % 1500, jump = ph > 1000, dy = jump ? -Math.round(6 * Math.sin(Math.PI * (ph - 1000) / 500)) : Math.round(Math.abs(Math.sin(t / 160)) * -1);
+    const pose = jump ? 'up' : 'stand';
+    kid(f, 6, 58, { ...JUNK, pose, dy });
+    kid(f, 22, 58, { ...ELLK, pose, dy });
+    if (!jump) f.rect(17, 46 + dy, 5, 1, SKIN);   // holding hands
+    mira(f, 42, 47, t, false);
+    if (jump) for (let i = 0; i < 3; i++) heart(f, 14 + i * 8, 22 - (ph - 1000) / 40 - i * 2, [PINK, BLUE, PINK][i]);
+    return { hot: jump, call: 'BFFS!' };
+  },
+];
+
 // ---------- the name card (right side, like Theo's) ----------
 const ICONS = {
   ball: { rows: ['..www..', '.rwwwr.', 'wrwwwrw', 'wrwwwrw', 'wrwwwrw', '.rwwwr.', '..www..'], pal: { w: WHITE, r: RED } },
   paw: { rows: ['#.#.#', '#.#.#', '.....', '.###.', '#####', '#####', '.###.'], pal: { '#': PINK } },
   note: { rows: ['...##..', '...#.#.', '...#..#', '...#...', '.###...', '####...', '.##....'], pal: { '#': [120, 220, 110] } },
   star: { rows: STAR, pal: { '#': [220, 220, 230] } },
+  soccer: { rows: ['..www..', '.wkkkw.', 'wwkkkww', 'wkwwwkw', 'wwwkwww', '.wwkww.', '..www..'], pal: { w: WHITE, k: BLACK } },
   uni: { rows: ['....y..', '...yw..', '..mwww.', '.mwwkw.', 'mmwwwwp', 'm.ww...', '..ww...'], pal: null },
 };
 const CARDS = {
@@ -502,6 +564,7 @@ const CARDS = {
   junie: { name: 'JUNIE', icon: 'paw', color: PINK, sub: 'ANIMALS', reel: JUNIE },
   josie: { name: 'JOSIE', icon: 'uni', color: PURPLE, sub: 'UNICORNS', reel: JOSIE, rainbowName: true },
   seth: { name: 'SETH', icon: 'note', color: [120, 220, 110], sub: 'MUSICIAN', reel: SETH },
+  ella: { name: 'ELLA', icon: 'soccer', color: [70, 140, 255], sub: 'SOCCER', reel: ELLA },
   judah: { name: 'JUDAH', icon: 'star', color: [255, 140, 40], sub: 'NINJA', reel: JUDAH },
 };
 
@@ -528,7 +591,7 @@ export function drawKid(f, who, t) {
 }
 
 // All the kids, one after another: each plays its whole reel.
-const ALL = [['theo', 16000], ['max', 18000], ['louie', 18000], ['junie', 18000], ['josie', 18000], ['seth', 18000], ['judah', 18000]];
+const ALL = [['theo', 16000], ['max', 18000], ['louie', 18000], ['junie', 18000], ['josie', 18000], ['seth', 18000], ['judah', 18000], ['ella', 18000]];
 const ALL_LEN = ALL.reduce((a, [, d]) => a + d, 0);
 export function drawAllKids(f, t) {
   let k = t % ALL_LEN;
