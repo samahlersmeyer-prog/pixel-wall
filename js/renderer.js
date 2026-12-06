@@ -1,11 +1,11 @@
 // Shared renderer: turns the wall's state + live data into a 128x64 RGB frame.
 // The TV simulator, the phone preview and (later) the LED board all use this,
 // so what you see on the TV is exactly what the panels will show.
-import { glyph, advance, GLYPH_W, GLYPH_H } from './font.js?v=49';
-import { drawMap } from './modes-map.js?v=49';
-import { drawCfp, drawCalendar, drawCountdown, drawForecast } from './modes-info.js?v=49';
-import { drawHoliday } from './modes-holiday.js?v=49';
-import { drawFun } from './modes-fun.js?v=49';
+import { glyph, advance, GLYPH_W, GLYPH_H } from './font.js?v=50';
+import { drawMap } from './modes-map.js?v=50';
+import { drawCfp, drawCalendar, drawCountdown, drawForecast } from './modes-info.js?v=50';
+import { drawHoliday } from './modes-holiday.js?v=50';
+import { drawFun } from './modes-fun.js?v=50';
 
 export const W = 128;
 export const H = 64;
