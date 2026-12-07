@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="50">
+<meta name="app-version" content="51">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Wall — TV</title>
 <style>
@@ -33,13 +33,13 @@
 <!-- Only on the kitchen tablet: the calendar links here with ?from=cal -->
 <a id="back" href="../../family-calendar/tv/" hidden style="position:fixed;left:12px;top:10px;z-index:6;padding:.5em .9em;border-radius:.6em;background:rgba(0,0,0,.6);color:#ddd;font:600 16px system-ui,sans-serif;text-decoration:none;cursor:pointer">📅 Calendar</a>
 <script>if (location.search.includes('from=cal')) document.getElementById('back').hidden = false;</script>
-<script type="module" src="../js/autoupdate.js?v=50"></script>
+<script type="module" src="../js/autoupdate.js?v=51"></script>
 <script type="module">
-import { render, Frame } from '../js/renderer.js?v=50';
-import { LedCanvas } from '../js/led-canvas.js?v=50';
-import { startData } from '../js/data.js?v=50';
-import { wallId, watchState, setState, watchConnection, newPairCode, pairId } from '../js/wall.js?v=50';
-import { startRemote } from '../js/remote.js?v=50';
+import { render, Frame } from '../js/renderer.js?v=51';
+import { LedCanvas } from '../js/led-canvas.js?v=51';
+import { startData } from '../js/data.js?v=51';
+import { wallId, watchState, setState, watchConnection, newPairCode, pairId } from '../js/wall.js?v=51';
+import { startRemote } from '../js/remote.js?v=51';
 
 const id = wallId();
 const msg = document.getElementById('msg');

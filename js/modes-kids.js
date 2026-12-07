@@ -1,9 +1,10 @@
 // One highlight reel per kid, laid out like Theo's: action on the left,
 // a name card on the right that flashes on every big moment.
 // Max: pitching. Louie: hitting. Junie: animals. Josie: coloring + unicorns. Ella (Junie's friend): soccer + Mira.
-import { W, H, hsv } from './renderer.js?v=50';
-import { fireworks } from './modes-holiday.js?v=50';
-import { drawTheo } from './modes-theo.js?v=50';
+// Roe (Junie's friend): softball, the lake, roller coasters. Junie, Ella and Roe are BFFs: the BFF scene always has all three.
+import { W, H, hsv } from './renderer.js?v=51';
+import { fireworks } from './modes-holiday.js?v=51';
+import { drawTheo } from './modes-theo.js?v=51';
 
 const SCENE = 6000;
 const WHITE = [255, 255, 255], BLACK = [20, 20, 20], SKIN = [240, 190, 150];
@@ -228,6 +229,8 @@ const JUNIE = [
     for (let i = 0; i < 8; i++) f.set(20 + (i * 7) % 30, H - ((t / 20 + i * 9) % 50), [200, 240, 255]);
     return { hot: p >= 1, call: 'SPLASH!' };
   },
+  coaster,
+  bffs,
 ];
 
 // ---------- JOSIE: coloring + unicorns ----------
@@ -535,18 +538,78 @@ const ELLA = [
     const caught = pk > 1250 && pk < 1800;
     return { hot: caught || pk > 2400, call: caught ? 'GO MIRA!' : 'GOOD GIRL!' };
   },
-  (f, k, t) => {   // best friends: Ella and Junie skipping hand in hand, Mira tags along
-    sky(f, [255, 150, 120], [255, 210, 150]);
-    for (let y = 56; y < H; y++) f.rect(0, y, W, 1, [60, 170, 80]);
-    const ph = k % 1500, jump = ph > 1000, dy = jump ? -Math.round(6 * Math.sin(Math.PI * (ph - 1000) / 500)) : Math.round(Math.abs(Math.sin(t / 160)) * -1);
-    const pose = jump ? 'up' : 'stand';
-    kid(f, 6, 58, { ...JUNK, pose, dy });
-    kid(f, 22, 58, { ...ELLK, pose, dy });
-    if (!jump) f.rect(17, 46 + dy, 5, 1, SKIN);   // holding hands
-    mira(f, 42, 47, t, false);
-    if (jump) for (let i = 0; i < 3; i++) heart(f, 14 + i * 8, 22 - (ph - 1000) / 40 - i * 2, [PINK, BLUE, PINK][i]);
-    return { hot: jump, call: 'BFFS!' };
+  bffs,
+];
+
+// ---------- ROE: softball, the lake, roller coasters (with Junie) ----------
+const ROEK = { hair: [250, 225, 130], long: true, shirt: [0, 165, 170], pants: WHITE, socks: [0, 165, 170] };
+const OPTIC = [230, 255, 60];
+const clip = (f, x, y, w, h, c) => { const v = Math.min(w, 64 - x); if (v > 0) f.rect(x, y, v, h, c); };
+
+// The three BFFs skipping hand in hand, Mira tags along.
+function bffs(f, k, t) {
+  sky(f, [255, 150, 120], [255, 210, 150]);
+  for (let y = 56; y < H; y++) f.rect(0, y, W, 1, [60, 170, 80]);
+  const ph = k % 1500, jump = ph > 1000, dy = jump ? -Math.round(6 * Math.sin(Math.PI * (ph - 1000) / 500)) : Math.round(Math.abs(Math.sin(t / 160)) * -1);
+  const pose = jump ? 'up' : 'stand';
+  [[2, JUNK], [17, ELLK], [32, ROEK]].forEach(([x, o]) => kid(f, x, 58, { ...o, pose, dy }));
+  if (!jump) { f.rect(13, 46 + dy, 5, 1, SKIN); f.rect(28, 46 + dy, 5, 1, SKIN); }   // holding hands
+  mira(f, 46, 47, t, false);
+  if (jump) for (let i = 0; i < 3; i++) heart(f, 10 + i * 15, 22 - (ph - 1000) / 40 - i * 2, [PINK, BLUE, OPTIC][i]);
+  return { hot: jump, call: 'BFFS!' };
+}
+
+// Junie and Roe on the roller coaster: slow click up the lift hill, then the big drop.
+function coaster(f, k, t) {
+  sky(f, [255, 140, 90], [255, 215, 150]);
+  for (let y = 58; y < H; y++) f.rect(0, y, W, 1, [50, 150, 70]);
+  const ty = x => Math.round(30 - 13 * Math.cos((x - 8) / 9));
+  for (let x = 2; x < 64; x += 6) f.rect(x, ty(x) + 2, 1, 58 - ty(x), [150, 150, 165]);
+  for (let x = 0; x < 64; x++) { f.set(x, ty(x), RED); f.set(x, ty(x) + 1, [140, 25, 35]); }
+  const p = (k % 3000) / 3000, drop = p > 0.5;
+  const cx = Math.round(drop ? lerp(12, 66, (p - 0.5) / 0.5) : lerp(-18, 12, p / 0.5)), top = ty(cx + 8) - 5;
+  [[cx + 2, HAIR.junie], [cx + 9, ROEK.hair]].forEach(([rx, hair]) => {
+    if (drop) { clip(f, rx - 1, top - 11, 1, 7, SKIN); clip(f, rx + 5, top - 11, 1, 7, SKIN); }
+    clip(f, rx, top - 5, 5, 5, SKIN); clip(f, rx + 1, top - 3, 1, 1, BLACK); clip(f, rx + 3, top - 3, 1, 1, BLACK);
+    clip(f, rx, top - 6, 5, 1, hair); clip(f, rx - 1, top - 5, 1, 4, hair); clip(f, rx + 5, top - 5, 1, 4, hair);
+  });
+  clip(f, cx, top, 16, 5, GOLD); clip(f, cx + 1, top + 1, 14, 1, [200, 140, 20]);
+  return { hot: drop && cx > 16 && cx < 52, call: 'WHEEE!' };
+}
+
+const ROE = [
+  (f, k, t) => {   // softball: windmill pitch, big swing, gone
+    sky(f, [90, 160, 255], [180, 220, 255]);
+    grass(f, 46);
+    f.rect(0, 54, 30, 4, DIRT); f.rect(12, 55, 6, 1, WHITE); f.rect(42, 50, 22, 6, DIRT);
+    kid(f, 48, 52, { ...OPP, long: true, pose: k > 500 && k < 900 ? 'up' : 'stand' });
+    kid(f, 2, 54, { ...ROEK, pose: k < 1300 ? 'load' : k < 1500 ? 'swing' : 'follow' });
+    if (k > 800 && k < 1400) f.disc(lerp(48, 22, (k - 800) / 600), 39, 2, OPTIC);
+    if (k >= 1400 && k < 2600) f.disc(...arc([22, 39], [150, -10], (k - 1400) / 1200, 20), 2, OPTIC);
+    if (k >= 1400 && k < 1700) burst(f, 22, 39, t, OPTIC);
+    if (k > 2400) fireworks(f, t, null, 400, 24);
+    return { hot: k > 1400, call: k > 2400 ? 'HOME RUN!' : 'CRACK!' };
   },
+  (f, k, t) => {   // the lake: cannonball off the dock
+    sky(f, [110, 180, 255], [200, 230, 255]);
+    f.disc(56, 8, 5, GOLD);
+    for (let y = 44; y < H; y++) f.rect(0, y, W, 1, [20, 90 + (y - 44) * 2, 170]);
+    for (let x = 0; x < 64; x += 5) f.set(x + Math.round(Math.sin(t / 300 + x)), 47 + (x % 3) * 5, [170, 220, 255]);
+    f.rect(0, 42, 24, 2, [150, 100, 50]); f.rect(4, 44, 2, 8, [110, 70, 35]); f.rect(18, 44, 2, 8, [110, 70, 35]);
+    const pk = k % 3000;
+    if (pk < 1500) {
+      const q = clamp((pk - 800) / 700), x = pk < 800 ? lerp(0, 12, pk / 800) : lerp(12, 34, q);
+      kid(f, x, 42, { ...ROEK, pose: pk < 800 ? 'stand' : 'up', dy: pk < 800 ? 0 : -10 * 4 * q * (1 - q) + q * 22 });
+    } else {
+      const s = pk - 1500;
+      if (s < 700) for (let i = 0; i < 10; i++) f.set(40 + Math.cos(i * 0.7) * s / 40, 44 - Math.abs(Math.sin(i * 0.7)) * s / 25 + (s / 200) ** 2, WHITE);
+      for (let r = 2; r < 2 + s / 120 && r < 14; r += 4) { f.set(40 - r, 45, [200, 235, 255]); f.set(40 + r, 45, [200, 235, 255]); }
+      if (s > 800) { f.rect(38, 42, 4, 3, SKIN); f.rect(38, 41, 4, 1, ROEK.hair); f.rect(36, 43, 1, 2, SKIN); f.rect(43, 43, 1, 2, SKIN); }
+    }
+    return { hot: pk > 1500, call: 'CANNONBALL!' };
+  },
+  coaster,
+  bffs,
 ];
 
 // ---------- the name card (right side, like Theo's) ----------
@@ -556,6 +619,7 @@ const ICONS = {
   note: { rows: ['...##..', '...#.#.', '...#..#', '...#...', '.###...', '####...', '.##....'], pal: { '#': [120, 220, 110] } },
   star: { rows: STAR, pal: { '#': [220, 220, 230] } },
   soccer: { rows: ['..www..', '.wkkkw.', 'wwkkkww', 'wkwwwkw', 'wwwkwww', '.wwkww.', '..www..'], pal: { w: WHITE, k: BLACK } },
+  softball: { rows: ['..yyy..', '.ryyyr.', 'yryyyry', 'yryyyry', 'yryyyry', '.ryyyr.', '..yyy..'], pal: { y: [230, 255, 60], r: RED } },
   uni: { rows: ['....y..', '...yw..', '..mwww.', '.mwwkw.', 'mmwwwwp', 'm.ww...', '..ww...'], pal: null },
 };
 const CARDS = {
@@ -565,6 +629,7 @@ const CARDS = {
   josie: { name: 'JOSIE', icon: 'uni', color: PURPLE, sub: 'UNICORNS', reel: JOSIE, rainbowName: true },
   seth: { name: 'SETH', icon: 'note', color: [120, 220, 110], sub: 'MUSICIAN', reel: SETH },
   ella: { name: 'ELLA', icon: 'soccer', color: [70, 140, 255], sub: 'SOCCER', reel: ELLA },
+  roe: { name: 'ROE', icon: 'softball', color: [0, 190, 195], sub: 'SOFTBALL', reel: ROE },
   judah: { name: 'JUDAH', icon: 'star', color: [255, 140, 40], sub: 'NINJA', reel: JUDAH },
 };
 
@@ -591,7 +656,7 @@ export function drawKid(f, who, t) {
 }
 
 // All the kids, one after another: each plays its whole reel.
-const ALL = [['theo', 16000], ['max', 18000], ['louie', 18000], ['junie', 18000], ['josie', 18000], ['seth', 18000], ['judah', 18000], ['ella', 18000]];
+const ALL = [['theo', 16000], ['max', 18000], ['louie', 18000], ['junie', 30000], ['josie', 18000], ['seth', 18000], ['judah', 18000], ['ella', 18000], ['roe', 24000]];
 const ALL_LEN = ALL.reduce((a, [, d]) => a + d, 0);
 export function drawAllKids(f, t) {
   let k = t % ALL_LEN;
