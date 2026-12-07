@@ -2,9 +2,9 @@
 // a name card on the right that flashes on every big moment.
 // Max: pitching. Louie: hitting. Junie: animals. Josie: coloring + unicorns. Ella (Junie's friend): soccer + Mira.
 // Roe (Junie's friend): softball, the lake, roller coasters. Junie, Ella and Roe are BFFs: the BFF scene always has all three.
-import { W, H, hsv } from './renderer.js?v=51';
-import { fireworks } from './modes-holiday.js?v=51';
-import { drawTheo } from './modes-theo.js?v=51';
+import { W, H, hsv } from './renderer.js?v=52';
+import { fireworks } from './modes-holiday.js?v=52';
+import { drawTheo } from './modes-theo.js?v=52';
 
 const SCENE = 6000;
 const WHITE = [255, 255, 255], BLACK = [20, 20, 20], SKIN = [240, 190, 150];
@@ -216,13 +216,19 @@ const JUNIE = [
     if (near) heart(f, 6, 28 - (t / 60) % 8, PINK);
     return { hot: near, call: 'HELLO!' };
   },
-  (f, k, t) => {   // under the sea
+  (f, k, t) => {   // under the sea: Junie swims with the fish
     for (let y = 0; y < H; y++) f.rect(0, y, W, 1, [0, 60 + y * 1.5, 140 + y]);
     for (let y = 56; y < H; y++) f.rect(0, y, W, 1, [220, 190, 120]);
     for (let x = 0; x < W; x++) if ((x * 7) % 11 === 0) f.set(x, 4 + Math.round(Math.sin(x / 5 + t / 400)), [150, 220, 255]);
     for (let s = 0; s < 4; s++) for (let y = 40; y < 56; y++) f.set(6 + s * 32 + Math.round(Math.sin(y / 3 + t / 300 + s) * 2), y, [40, 180, 80]);
     const fcols = [[255, 140, 0], [255, 220, 0], [255, 90, 140], [120, 255, 200]];
     for (let i = 0; i < 6; i++) f.sprite(FISH, ((t / (18 + i * 4)) + i * 40) % 150 - 10, 14 + i * 7 + Math.sin(t / 400 + i) * 2, { o: fcols[i % 4], k: BLACK });
+    const sx = Math.round(10 + 12 * Math.sin(t / 1500)), sy = Math.round(30 + 3 * Math.sin(t / 400)), kick = Math.floor(t / 150) % 2;
+    f.rect(sx, sy + 1 + kick, 6, 1, SKIN); f.rect(sx, sy + 3 - kick, 6, 1, SKIN);
+    f.rect(sx + 6, sy, 9, 5, PINK); f.rect(sx + 20, sy + 1 + kick * 2, 4, 1, SKIN);
+    f.rect(sx + 15, sy, 5, 5, SKIN); f.set(sx + 18, sy + 2, BLACK);
+    f.rect(sx + 14, sy - 1, 6, 2, HAIR.junie); f.rect(sx + 10 - kick, sy - 1, 4, 2, HAIR.junie);
+    for (let i = 0; i < 3; i++) f.set(sx + 21 + i, sy - 2 - ((t / 90 + i * 4) % 10), [200, 240, 255]);
     const pk = k % 3000, p = clamp(pk / 1800);
     if (p < 1) f.sprite(DOLPHIN, ...arc([-12, 30], [52, 30], p, 26), { b: [120, 140, 170], w: [220, 230, 240] });
     else for (let i = 0; i < 8; i++) f.set(56 + Math.cos(i) * (pk - 1800) / 60, 32 - Math.abs(Math.sin(i)) * (pk - 1800) / 50, [200, 240, 255]);
