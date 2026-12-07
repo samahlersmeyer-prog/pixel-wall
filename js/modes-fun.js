@@ -1,10 +1,10 @@
 // Fun animations: Game of Life, fireworks, Pong, Matrix rain, warp speed, plasma, Corner Hit (the DVD logo), Christmas drone show.
-import { hsv, W, H } from './renderer.js?v=51';
-import { fireworks } from './modes-holiday.js?v=51';
-import { drawTheo } from './modes-theo.js?v=51';
-import { drawKid, drawAllKids } from './modes-kids.js?v=51';
-import { drawFamily } from './modes-family.js?v=51';
-import { drawDrones } from './modes-drones.js?v=51';
+import { hsv, W, H } from './renderer.js?v=52';
+import { fireworks } from './modes-holiday.js?v=52';
+import { drawTheo } from './modes-theo.js?v=52';
+import { drawKid, drawAllKids } from './modes-kids.js?v=52';
+import { drawFamily } from './modes-family.js?v=52';
+import { drawDrones } from './modes-drones.js?v=52';
 
 function sim(f, key, init) {
   f.sim = f.sim || {};
