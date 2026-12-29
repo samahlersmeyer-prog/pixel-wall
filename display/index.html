@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="52">
+<meta name="app-version" content="53">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Wall — TV</title>
 <style>
@@ -21,6 +21,33 @@
   #toast { position: fixed; left: 50%; bottom: 5vh; transform: translateX(-50%); z-index: 5; display: none;
            background: rgba(0,0,0,.78); color: #ffd36b; font: 600 2.4vw/1.3 system-ui, sans-serif; padding: .6em 1.2em;
            border-radius: .6em; border: 1px solid #333; white-space: nowrap; }
+  /* Touch controls (js/touch.js) */
+  body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  body.touching { cursor: default; }
+  #bar, #picker { font: 600 clamp(16px, 1.7vw, 28px)/1.2 system-ui, sans-serif; color: #f2f2f2; }
+  #bar button, #picker button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  #bar button:focus-visible, #picker button:focus-visible { outline: 3px solid #ffd36b; outline-offset: 2px; }
+  #bar { position: fixed; left: 50%; bottom: 3vh; z-index: 7; display: flex; gap: .5em; padding: .5em; border-radius: 1.2em; background: rgba(18,18,20,.92);
+         transform: translate(-50%, 1em); opacity: 0; visibility: hidden; transition: opacity .15s ease-in, transform .15s ease-in, visibility 0s .15s; max-width: 96vw; box-sizing: border-box; }
+  #bar.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .2s ease-out, transform .2s cubic-bezier(.2,.8,.2,1); }
+  #bar button { min-width: 3.4em; min-height: 3.2em; border: 0; border-radius: .8em; background: #2c2c31; padding: 0 1em; white-space: nowrap; }
+  #bar svg { width: 1.5em; height: 1.5em; display: block; margin: auto; }
+  #bar [data-all] { width: min(16em, 46vw); overflow: hidden; } /* fixed, so the arrows never move */
+  #bar [data-all] b { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 1.15em; }
+  #bar [data-all] small { color: #b9b9c2; font-size: .85em; }
+  #bar [data-kick] { position: absolute; left: 50%; bottom: calc(100% + .6em); margin-left: -4.5em; width: 9em; background: #ffd36b; color: #1b1500; }
+  #bar button:active, #picker button:active { transform: scale(.96); }
+  #picker { position: fixed; inset: 0; z-index: 8; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; background: #0d0d0f; padding: 0 3vw 4vh; }
+  #picker[hidden], #bar [hidden] { display: none; }
+  #picker header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; background: #0d0d0f; padding: 1.4vh 0; }
+  #picker h1 { margin: 0; font-size: 1.6em; } #picker h2 { margin: 1.4em 0 .6em; font-size: 1.1em; }
+  #picker header button { min-height: 3em; padding: 0 1.6em; border: 0; border-radius: 999px; background: #2c2c31; }
+  #picker .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11em, 44%), 1fr)); gap: .8em; }
+  #picker .grid button { padding: .4em .4em .6em; border: 3px solid transparent; border-radius: .8em; background: #1b1b1f; }
+  #picker canvas { aspect-ratio: 2; height: auto; border-radius: .45em; background: #000; image-rendering: pixelated; margin-bottom: .45em; }
+  #picker [aria-pressed="true"] { border-color: #ffd36b; color: #ffd36b; }
+  body.touching #toast { bottom: 30vh; }
+  @media (prefers-reduced-motion: reduce) { #bar, #bar.on { transition: none; transform: translate(-50%, 0); } }
   #dot { position: fixed; right: 12px; bottom: 10px; width: 8px; height: 8px; border-radius: 50%; background: #333; }
 </style>
 </head>
@@ -30,16 +57,24 @@
 <div id="msg"></div>
 <div id="toast"></div>
 <div id="dot" title="connection"></div>
+<div id="bar" role="toolbar" aria-label="Scenes">
+  <button data-step="-1" aria-label="Previous scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button data-all><b></b><small>All scenes</small></button>
+  <button data-step="1" aria-label="Next scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button data-kick hidden>Surprise!</button>
+</div>
+<div id="picker" hidden></div>
 <!-- Only on the kitchen tablet: the calendar links here with ?from=cal -->
 <a id="back" href="../../family-calendar/tv/" hidden style="position:fixed;left:12px;top:10px;z-index:6;padding:.5em .9em;border-radius:.6em;background:rgba(0,0,0,.6);color:#ddd;font:600 16px system-ui,sans-serif;text-decoration:none;cursor:pointer">📅 Calendar</a>
 <script>if (location.search.includes('from=cal')) document.getElementById('back').hidden = false;</script>
-<script type="module" src="../js/autoupdate.js?v=52"></script>
+<script type="module" src="../js/autoupdate.js?v=53"></script>
 <script type="module">
-import { render, Frame } from '../js/renderer.js?v=52';
-import { LedCanvas } from '../js/led-canvas.js?v=52';
-import { startData } from '../js/data.js?v=52';
-import { wallId, watchState, setState, watchConnection, newPairCode, pairId } from '../js/wall.js?v=52';
-import { startRemote } from '../js/remote.js?v=52';
+import { render, Frame } from '../js/renderer.js?v=53';
+import { LedCanvas } from '../js/led-canvas.js?v=53';
+import { startData } from '../js/data.js?v=53';
+import { wallId, watchState, setState, watchConnection, newPairCode, pairId } from '../js/wall.js?v=53';
+import { startRemote } from '../js/remote.js?v=53';
+import { startTouch } from '../js/touch.js?v=53';
 
 const id = wallId();
 const msg = document.getElementById('msg');
@@ -69,6 +104,8 @@ addEventListener('resize', () => led.resize());
 
 let state = { mode: 'message', message: { text: 'CONNECTING...', color: '#666666', anim: 'static' } };
 const live = startData(() => state, () => {});
+// On the kitchen tablet the buttons show for a few seconds first, so everyone knows they're there.
+const touch = startTouch({ getState: () => state, setState: patch => setState(id, patch), data: live.data, showNow: location.search.includes('from=cal') });
 let lastKick = null, firstState = true;
 watchState(id, s => {
   if (!firstState && s.holiday?.kick && s.holiday.kick !== lastKick) live.data.kick = { t: performance.now() - t0, n: s.holiday.kick };
@@ -78,6 +115,7 @@ watchState(id, s => {
   led.brightness = (s.brightness ?? 80) / 100;
   applyDisplay(s.display || {});
   if (changed) live.refresh();
+  touch.refresh();
 });
 
 let lastStyle = '';
