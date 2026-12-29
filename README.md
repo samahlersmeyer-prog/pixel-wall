@@ -3,6 +3,7 @@
 Max's 128×64 LED wall display — built and tested on a TV first, then moved to two Waveshare 64×64 LED panels.
 
 - `display/` — TV simulator. Looks like the real LED panels (round dots, center seam).
+- `display/` works by touch too: swipe left or right to change scenes, or tap for arrows, a Surprise button (holidays) and **All scenes**, which shows a preview of every one. Every linked screen follows, same as with the phone.
 - `control/` — phone controller. Pick a mode, send messages, choose teams, set brightness. Has a live preview.
 - `js/renderer.js` — draws every mode into a 128×64 frame. The TV, the phone preview and (later) the LED board all use it.
 - `js/data.js` — live data (ESPN scoreboards, Open-Meteo weather).

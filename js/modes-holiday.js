@@ -1,9 +1,9 @@
 // Holiday themes. "auto" picks whatever holiday is in season for today's date.
-import { hsv, W, H } from './renderer.js?v=52';
-import { holidaySurprise } from './holiday-events.js?v=52';
-import { drawFireplace } from './modes-fireplace.js?v=52';
-import { drawCoop } from './modes-coop.js?v=52';
-import { T2, THEMES2, DATES, advent1 } from './modes-holiday2.js?v=52';
+import { hsv, W, H } from './renderer.js?v=53';
+import { holidaySurprise } from './holiday-events.js?v=53';
+import { drawFireplace } from './modes-fireplace.js?v=53';
+import { drawCoop } from './modes-coop.js?v=53';
+import { T2, THEMES2, DATES, advent1 } from './modes-holiday2.js?v=53';
 
 function rnd(n) { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }
 
